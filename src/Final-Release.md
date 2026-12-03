@@ -4,9 +4,12 @@ Set the following environment variables to execute the commands below
 
 ```bash
 # The version of the previous stable release
-export OLDVER=22.11
+export OLDVER=26.11
 # The version that is about to be released
-export NEWVER=23.05
+export NEWVER=27.05
+export NEWCODENAME=Axolotl
+# The future version to be released after $NEWVER
+export NEXTVER=27.11
 ```
 
 ## Before the final release
@@ -180,27 +183,28 @@ export NEWVER=23.05
 
 ## After Release
 
-1. Update issue templates to mark the newly released version as stable ([25.05 example](https://github.com/NixOS/nixpkgs/pull/407705))
+1. Update issue templates to mark the newly released version as stable ([26.11 example](https://github.com/NixOS/nixpkgs/pull/597006))
 
 1. Add the new release to repology. Don't remove old releases, they want to keep them around.
 
-   Examples: [22.11](https://github.com/repology/repology-updater/pull/1289), [22.05](https://github.com/repology/repology-updater/pull/1156)
+   Example: [26.11](https://github.com/repology/repology-updater/pull/1657)
 
-1. Update osinfo-db entries.
+1. Update [osinfo-db](https://gitlab.com/libosinfo/osinfo-db) entries.
 
-   Examples: [22.11](https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/539), [22.05](https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/457), [21.11](https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/385)
+   Example: [26.11](https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/930)
 
    ```bash
    nix-shell -p "python3.withPackages (p: [ p.lxml p.requests ])" -p cdrkit
-   ./scripts/updates/nixos.py --release YY.MM --codename <codename> --release-date YYYY-MM-DD --next-release YY.MM
+   ./scripts/updates/nixos.py --release "$NEWVER" --codename "$NEWCODENAME" --release-date $(date +%F) --next-release "$NEXTVER"
    git add .
-   git commit -s -m "nixos: Add YY.MM release"
+   git commit -s -m "nixos: Add $NEWVER release"
 
-   # run tests to validate your changes
+   # Run tests to validate your changes
    nix-shell -p "python3.withPackages (p: [ p.lxml p.requests p.pytest ])" -p cdrkit osinfo-db-tools gettext --run "make check"
+   # Then create the MR
    ```
 
-1. Check that the AMI image references have been updated in `nixos/modules/virtualisation/amazon-ec2-amis.nix`.
+1. Check that the AMI image references have been updated: [nixos.github.io/amis](https://nixos.github.io/amis/)
 
 1. Close the [milestone](https://github.com/NixOS/nixpkgs/milestones)
 
