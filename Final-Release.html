@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-2aaedc43.js";
+            window.path_to_searchindex_js = "searchindex-4bc5a5ce.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-5b23d019.js"></script>
@@ -177,9 +177,12 @@
                         <h1 id="final-release"><a class="header" href="#final-release">Final Release</a></h1>
 <p>Set the following environment variables to execute the commands below</p>
 <pre><code class="language-bash"># The version of the previous stable release
-export OLDVER=22.11
+export OLDVER=26.11
 # The version that is about to be released
-export NEWVER=23.05
+export NEWVER=27.05
+export NEWCODENAME=Axolotl
+# The future version to be released after $NEWVER
+export NEXTVER=27.11
 </code></pre>
 <h2 id="before-the-final-release"><a class="header" href="#before-the-final-release">Before the final release</a></h2>
 <ul>
@@ -363,26 +366,27 @@ For that, run <a href="https://github.com/NixOS/nixos-search/actions/workflows/u
 <h2 id="after-release"><a class="header" href="#after-release">After Release</a></h2>
 <ol>
 <li>
-<p>Update issue templates to mark the newly released version as stable (<a href="https://github.com/NixOS/nixpkgs/pull/407705">25.05 example</a>)</p>
+<p>Update issue templates to mark the newly released version as stable (<a href="https://github.com/NixOS/nixpkgs/pull/597006">26.11 example</a>)</p>
 </li>
 <li>
 <p>Add the new release to repology. Don’t remove old releases, they want to keep them around.</p>
-<p>Examples: <a href="https://github.com/repology/repology-updater/pull/1289">22.11</a>, <a href="https://github.com/repology/repology-updater/pull/1156">22.05</a></p>
+<p>Example: <a href="https://github.com/repology/repology-updater/pull/1657">26.11</a></p>
 </li>
 <li>
-<p>Update osinfo-db entries.</p>
-<p>Examples: <a href="https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/539">22.11</a>, <a href="https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/457">22.05</a>, <a href="https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/385">21.11</a></p>
+<p>Update <a href="https://gitlab.com/libosinfo/osinfo-db">osinfo-db</a> entries.</p>
+<p>Example: <a href="https://gitlab.com/libosinfo/osinfo-db/-/merge_requests/930">26.11</a></p>
 <pre><code class="language-bash">nix-shell -p "python3.withPackages (p: [ p.lxml p.requests ])" -p cdrkit
-./scripts/updates/nixos.py --release YY.MM --codename &lt;codename&gt; --release-date YYYY-MM-DD --next-release YY.MM
+./scripts/updates/nixos.py --release "$NEWVER" --codename "$NEWCODENAME" --release-date $(date +%F) --next-release "$NEXTVER"
 git add .
-git commit -s -m "nixos: Add YY.MM release"
+git commit -s -m "nixos: Add $NEWVER release"
 
-# run tests to validate your changes
+# Run tests to validate your changes
 nix-shell -p "python3.withPackages (p: [ p.lxml p.requests p.pytest ])" -p cdrkit osinfo-db-tools gettext --run "make check"
+# Then create the MR
 </code></pre>
 </li>
 <li>
-<p>Check that the AMI image references have been updated in <code>nixos/modules/virtualisation/amazon-ec2-amis.nix</code>.</p>
+<p>Check that the AMI image references have been updated: <a href="https://nixos.github.io/amis/">nixos.github.io/amis</a></p>
 </li>
 <li>
 <p>Close the <a href="https://github.com/NixOS/nixpkgs/milestones">milestone</a></p>
