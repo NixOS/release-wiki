@@ -204,7 +204,9 @@ export NEXTVER=27.11
    # Then create the MR
    ```
 
-1. Check that the AMI image references have been updated: [nixos.github.io/amis](https://nixos.github.io/amis/)
+1. Check that the AMI image references have been updated: [nixos.github.io/amis](https://nixos.github.io/amis/).
+   If not, ping the maintainers of [NixOS/amis](https://github.com/NixOS/amis) to generate new AMI images.  
+   The PR needs to be created by a maintainer as the smoke tests require AWS permissions. ([source](https://github.com/NixOS/amis/pull/391#issuecomment-7390225731))
 
 1. Close the [milestone](https://github.com/NixOS/nixpkgs/milestones)
 
