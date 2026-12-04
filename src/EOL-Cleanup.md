@@ -14,8 +14,12 @@ gets released. At that point a few cleanup tasks need to be done.
    - Click `flake.nix`' `Recent update jobs` and then `Check for updates`
 
 1. Close all pull requests that target one of the the old release- or staging-branches
+   - Use `is:pr state:open base:release-YY.MM base:staging-YY.MM base:staging-nixos-YY.MM` as filter.
+<!-- TODO: Write a tiny script using the GitHub API -->
 
 1. Prune old [backport labels](https://github.com/NixOS/nixpkgs/labels?q=backport)
+
+1. Ping the [NixOS/amis](https://github.com/NixOS/amis) maintainers to prune old AMIs.
 
 Now create a PR that contains the following changes:
 
