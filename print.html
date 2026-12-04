@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4bc5a5ce.js";
+            window.path_to_searchindex_js = "searchindex-21fd56de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-5b23d019.js"></script>
@@ -1060,7 +1060,8 @@ nix-shell -p "python3.withPackages (p: [ p.lxml p.requests p.pytest ])" -p cdrki
 </code></pre>
 </li>
 <li>
-<p>Check that the AMI image references have been updated: <a href="https://nixos.github.io/amis/">nixos.github.io/amis</a></p>
+<p>Check that the AMI image references have been updated: <a href="https://nixos.github.io/amis/">nixos.github.io/amis</a>.
+If not, ping the maintainers of <a href="https://github.com/NixOS/amis">NixOS/amis</a> to generate new AMI images.<br>The PR needs to be created by a maintainer as the smoke tests require AWS permissions. (<a href="https://github.com/NixOS/amis/pull/391#issuecomment-7390225731">source</a>)</p>
 </li>
 <li>
 <p>Close the <a href="https://github.com/NixOS/nixpkgs/milestones">milestone</a></p>
