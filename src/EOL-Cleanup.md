@@ -10,10 +10,8 @@ gets released. At that point a few cleanup tasks need to be done.
 
 1. Once this is merged, update the [`nixos-search`](https://github.com/NixOS/nixos-search)
    repository to reflect that status on [search.nixos.org](https://search.nixos.org).
-
-   ```bash
-   nix --extra-experimental-features "nix-command flakes" flake lock --update-input nixos-infra
-   ```
+   - Go to [github.com/NixOS/nixos-search/network/updates](https://github.com/NixOS/nixos-search/network/updates)
+   - Click `flake.nix`' `Recent update jobs` and then `Check for updates`
 
 1. Close all pull requests that target one of the the old release- or staging-branches
 
