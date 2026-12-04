@@ -10,9 +10,12 @@
 	- [Feature Freeze announcement and pre-release
 cleanup](Feature-Freeze-Announcement.md)
 	- [ZERO Hydra Failures](Zero-Hydra-Failures.md)
+	- [Before Staging Branch-Off](Before-Staging-Branch-Off.md)
 	- [Staging-Branch-off](Staging-Branch-Off.md)
+	- [Before Branch-Off](Before-Branch-Off.md)
 	- [Branch-off](Branch-Off.md)
 	- [Beta Phase](Beta-Phase.md)
+	- [Before Release](Before-Release.md)
 	- [Final Release](Final-Release.md)
 	- [Retrospective](Retrospective.md)
 	- [EOL cleanup](EOL-Cleanup.md)

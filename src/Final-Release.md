@@ -12,29 +12,10 @@ export NEWCODENAME=Axolotl
 export NEXTVER=27.11
 ```
 
-## Before the final release
+## At final release time
+### Gather statistics for the release annountement
 
-- Two days before expected release date, change `stableBranch` to `true` in Hydra and wait for the channel to update
-
-- Re-check that the release editors have completed their work on the release notes
-
-- Merge the Pull Request that marks broken packages as broken
-
-- Update [Upgrading NixOS](https://nixos.org/manual/nixos/stable/index.html#sec-upgrading) section of the manual to
-  match new stable release version and backport this as well. This way the manual will already reflect the new version
-  on release. Example: [22.05](https://github.com/nixos/nixpkgs/commit/cbaacfb8dfa2ddadfb152fa8ef163b40db9041af)
-
-- Ensure the installer images are sufficiently tested on both aarch64 and x86_64 linux:
-  - Graphical (GNOME/KDE)
-  - Minimal
-
-  All ISO images can be found on the `nixos/release-$NEWVER` hydra jobset.
-
-  If you don't have any hardware to test the aarch64-linux on, [QEMU
-  emulation](QEMU-aarch64.md) should allow to boot the images in a
-  reasonable time to check the installer starts and is usable.
-
-- Gather some information about the release for the final announcement
+- Gather the following information about the release for the final announcement and update the numbers in the release announcement PR on [NixOS/nixos-homepage](https://github.com/nixos/nixos-homepage):
 
   - Number of non-merge commits for the release:
 
@@ -106,17 +87,6 @@ export NEXTVER=27.11
     # new options:
     comm -13 <(jq -r 'keys[]' old.json | sort) <(jq -r 'keys[]' new.json | sort) | wc -l
     ```
-
-- Write the final announcement and PR it against [nixos-homepage](https://github.com/nixos/nixos-homepage).
-
-  1. Add a compressed version of the NixOS logo ([25.05 example](https://github.com/NixOS/nixos-homepage/blob/7b1991b67a1565832170dcb53d5cf580d9cb3bcb/core/src/assets/logo/nixos-logo-25.05-warbler-lores.png)). The logo should have a width of 512px.
-
-  1. The announcement is located under `core/src/content/blog/announcements/` ([25.05 example](https://github.com/NixOS/nixos-homepage/blob/7b1991b67a1565832170dcb53d5cf580d9cb3bcb/core/src/content/blog/announcements/2025-05-23_nixos-25.05.md)).
-
-  This allows the outreach team to review the announcement. Feel free to poke them for review.
-  Make sure to push to a branch on the `nixos-homepage` repository, not your own fork, so the CI actions work properly.
-
-## At final release time
 
 ### On the master branch
 
