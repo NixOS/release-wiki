@@ -4,71 +4,6 @@ For these steps "24.05" represents the current release tag and "24.11" represent
 (6 months in the future) release tag. "23.11" is the last release which was released 6 months
 ago.
 
-## Jobset creation
-
-The [infrastructure team](https://matrix.to/#/#infra:nixos.org) can create the necessary jobsets
-in advance. They will not evaluate because the release branch doesn't exist but it allows the
-infrastructure team and the release team to work more asynchronously. Reach out to them 1-2 days
-before release to create the necessary Hydra Jobsets. You can link them this section.
-
-- [https://hydra.nixos.org/project/nixos](https://hydra.nixos.org/project/nixos)
-  - release-26.11
-  - release-26.11-small
-  - staging-next-26.11-small
-- [https://hydra.nixos.org/project/nixpkgs](https://hydra.nixos.org/project/nixpkgs)
-  - release-26.11
-  - staging-next-26.11
-  - staging-26.11
-
-The easiest way to create the new jobsets is to clone the ones from the previous release and rewrite the version number.
-
-Example configuration: [nixos:release-26.05](https://hydra.nixos.org/jobset/nixos/release-25.11#tabs-configuration)
-
-|Field|Value|
-|-|-|
-|State|Enabled|
-|Description|NixOS 26.05 release branch|
-|Nix expression|`nixos/release-combined.nix` in input `nixpkgs`|
-|Check interval|151200|
-|Scheduling shares|5000000 (8.32% out of 60071636 shares)|
-|Enable Dynamic RunCommand Hooks:|No (not enabled by server)|
-|Number of evaluations to keep|1|
-
-### Inputs for `nixos/release-26.11`, `nixos/release-26.11-small`:
-
-|Input name|Type|Values|
-|-|-|-|
-|`nixpkgs`|Git checkout|`https://github.com/NixOS/nixpkgs.git release-26.11`|
-|`stableBranch`|Boolean|`false`|
-|`supportedSystems`|Nix expression|`[ "aarch64-linux"  "x86_64-linux" ]`|
-
-`stableBranch` influences the `versionSuffix` in NixOS and the channel tarball.
-
-  - `true` leads to `26.11.1234.0abs3fe`
-  - `false` leads to `26.11pre1234.0abs3fe`
-
-Note that changing this leads to a rebuild of most NixOS tests!
-
-### Inputs for `nixpkgs/release-26.11`:
-
-|Input name|Type|Values|
-|-|-|-|
-|`nixpkgs`|Git checkout|`https://github.com/NixOS/nixpkgs.git release-26.11`|
-|`officialRelease`|Boolean|`false`|
-|`supportedSystems`|Nix expression|`[ "aarch64-linux" "aarch64-darwin" "x86_64-linux" ]`|
-
-`officialRelease` influences the `versionSuffix` of the release tarball
-
-  - `true` leads to `26.11.1234.0abs3fe`
-  - `false` leads to `26.11pre1234.0abs3fe`
-
-## Nixpkgs branch protection ruleset
-
-The same as for the jobsets applies to Nixpkgs branch protection rulesets, which can be updated by NixOS org owners in advance.
-You can propose the changes as a Pull Request to the NixOS/org repository.
-
-New release branches should be added to the `includes` list in:
-- https://github.com/NixOS/org/blob/main/rulesets/nixpkgs/require-merge-queue.json
 
 ## Actual branch-off
 
@@ -124,6 +59,12 @@ Update metadata on the release branch, create its staging branches and tag the r
    git commit -m "$NEWVER beta release" -S
    ```
 
+1. Create the `staging-nixos-$NEWVER` branch
+
+   ```bash
+   git switch -c staging-nixos-$NEWVER
+   ```
+
 1. Update the staging branches
 
    ```bash
@@ -138,23 +79,22 @@ Update metadata on the release branch, create its staging branches and tag the r
    ```bash
    git switch release-$NEWVER
    git tag --annotate --message="Release $NEWVER-beta" $NEWVER-beta
-   git push upstream release-$NEWVER $NEWVER-beta staging-$NEWVER staging-next-$NEWVER
+   git push upstream release-$NEWVER $NEWVER-beta staging-$NEWVER staging-next-$NEWVER staging-nixos-$NEWVER
    ```
 
 1. Create jobsets on hydra by contacting the infrastructure team and start the evaluation on all new jobsets.
 
-1. Switch back to the master branch
-
-   ```bash
-   git switch master
-   ```
-
-1. Create the backport [label](https://github.com/NixOS/nixpkgs/labels) for the new release branch:
-   - `backport release-24.05`
+1. Create the backport [labels](https://github.com/NixOS/nixpkgs/labels) for the new branches:
+   - `backport release-$NEWVER`
+   - `backport staging-nixos-$NEWVER`
 
    Use the description `Backport PR automatically` and the color value `#0fafaa`
 
 ### Back on the master branch
+
+```bash
+git switch master
+```
 
 Now we prepare the master branch for the next release after this one. We do this in two steps, error-prone changes through a PR and direct to allow for proper tagging.
 
@@ -192,27 +132,32 @@ You can create this PR while waiting for the CI of the first one.
 1. Checkout a branch you want for the second PR, e.g.
 
    ```bash
-   git switch -c rm-branchoff-ci-changes
+   git switch -c release-$NEWVER-branchoff-ci-changes
    ```
 
-1. Update [.github/workflows/periodic-merge-24h.yml](https://github.com/NixOS/nixpkgs/commit/bf470a4fddca6315d1b7c256a873c90f755b02d9#diff-a4f6ea695ede268916c760fe782e9645a8cab5b27747e4baa994bf59f3e4e07b) so that
-   - `release-$NEWVER` (instead of `master`) gets merged into `staging-next-$NEWVER`
+1. Update [.github/workflows/periodic-merge-24h.yml](https://github.com/NixOS/nixpkgs/blob/master/.github/workflows/periodic-merge-24h.yml) so that
+   - `release-$NEWVER` (instead of `master`) gets merged into `staging-next-$NEWVER`,
+   - `release-$NEWVER` gets also merged into `staging-nixos-$NEWVER`.
 
-1. Update [.github/labeler-no-sync.yml](https://github.com/NixOS/nixpkgs/commit/fb0fb7420fcafaaced083c6767da35617f2837f3) so that it includes `backport release-25.11`.
+   Example: [NixOS/nixpkgs#592676](https://github.com/NixOS/nixpkgs/pull/592676)
+
+2. Update [.github/labeler-no-sync.yml](https://github.com/NixOS/nixpkgs/blob/master/.github/labeler-no-sync.yml) so that it includes `backport release-$NEWVER`.
+
+   Example: [NixOS/nixpkgs#592676](https://github.com/NixOS/nixpkgs/pull/592676)
 
 #### Direct changes
 
 These changes should be done when the two PRs are already merged.
 
 1. Switch back to the `master` branch
-  ```bash
-  git switch master
-  ```
+   ```bash
+   git switch master
+   ```
 
 1. Update the branch to get the changes from the two PRs
-  ```bash
-  git pull
-  ```
+   ```bash
+   git pull
+   ```
 
 1. Increment the [`lib/.version`](https://github.com/NixOS/nixpkgs/commit/01268fda85b7eee4e462c873d8654f975067731f#diff-2bc0e46110b507d6d5a344264ef15adaR1)
    file. This file must **not** end with a newline!
@@ -236,7 +181,7 @@ These changes should be done when the two PRs are already merged.
    nix-shell --run treefmt
    ```
 
-1. Commit the changes as `$NEXTVER is <codeName>`([25.11 example](https://github.com/NixOS/nixpkgs/commit/2493002b10ccef0880f72d7720538f91fb4f7434))
+1. Commit the changes as `$NEXTVER is <codeName>` ([25.11 example](https://github.com/NixOS/nixpkgs/commit/2493002b10ccef0880f72d7720538f91fb4f7434))
 
 1. Tag the master branch, so that `git describe` shows the new version as the base for commits.
 
@@ -257,7 +202,7 @@ Now that everything on git is done, we are still missing the channels.
    Example: [22.11](https://github.com/NixOS/infra/commit/9a0b3674a11b445c973334c78e8ca0eda36775e4)
 
 1. Update the ZHF issue, that now that the branch-off has been performed, fixes have to be backported.
-   Examples: [22.05](https://github.com/NixOS/nixpkgs/issues/172160#issuecomment-1135112918)
+   Example: [22.05](https://github.com/NixOS/nixpkgs/issues/172160#issuecomment-1135112918)
 
 
 ### Once the channel is available
@@ -266,7 +211,9 @@ The following steps should be done after the channels have become available on [
 
 1. Create the appropriate [redirects](https://github.com/NixOS/flake-registry/commit/122a9ae66c0121367e4e1d7fa2a9343762c7d6b1) in the [Nix flake registry](https://github.com/NixOS/flake-registry).
 
-1. Update the flake input on the `nixos-search` repository by running [the update-flake-lock](https://github.com/NixOS/nixos-search/actions/workflows/update-flake-lock.yml) and merging the new created PR afterwards.
+1. Update the flake input on the `nixos-search` repository to make the new channel appear:
+   - Go to [github.com/NixOS/nixos-search/network/updates](https://github.com/NixOS/nixos-search/network/updates)
+   - Click `flake.nix`' `Recent update jobs` and then `Check for updates`
 
 1. Give the [Marketing team](https://matrix.to/#/#marketing:nixos.org) a heads-up about the upcoming release
 
