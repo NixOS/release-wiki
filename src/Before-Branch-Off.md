@@ -65,5 +65,8 @@ Note that changing this leads to a rebuild of most NixOS tests!
 The same as for the jobsets applies to Nixpkgs branch protection rulesets, which can be updated by NixOS org owners in advance.
 You can propose the changes as a Pull Request to the NixOS/org repository.
 
-New release branches should be added to the `includes` list in:
-- https://github.com/NixOS/org/blob/main/rulesets/nixpkgs/require-merge-queue.json
+New release branches `release-YY.MM` and `staging-nixos-YY.MM` should be added to the `includes` list in:
+- [rulesets/nixpkgs/require-merge-queue.json](https://github.com/NixOS/org/blob/main/rulesets/nixpkgs/require-merge-queue.json) and
+- [rulesets/nixpkgs/require-merge-queue-except-periodic-merges.json](https://github.com/NixOS/org/blob/main/rulesets/nixpkgs/require-merge-queue-except-periodic-merges.json)
+
+Example: [NixOS/org#313](https://github.com/NixOS/org/pull/313/files)

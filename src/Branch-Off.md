@@ -59,6 +59,12 @@ Update metadata on the release branch, create its staging branches and tag the r
    git commit -m "$NEWVER beta release" -S
    ```
 
+1. Create the `staging-nixos-$NEWVER` branch
+
+   ```bash
+   git switch -c staging-nixos-$NEWVER
+   ```
+
 1. Update the staging branches
 
    ```bash
@@ -73,7 +79,7 @@ Update metadata on the release branch, create its staging branches and tag the r
    ```bash
    git switch release-$NEWVER
    git tag --annotate --message="Release $NEWVER-beta" $NEWVER-beta
-   git push upstream release-$NEWVER $NEWVER-beta staging-$NEWVER staging-next-$NEWVER
+   git push upstream release-$NEWVER $NEWVER-beta staging-$NEWVER staging-next-$NEWVER staging-nixos-$NEWVER
    ```
 
 1. Create jobsets on hydra by contacting the infrastructure team and start the evaluation on all new jobsets.
@@ -130,10 +136,15 @@ You can create this PR while waiting for the CI of the first one.
    git switch -c rm-branchoff-ci-changes
    ```
 
-1. Update [.github/workflows/periodic-merge-24h.yml](https://github.com/NixOS/nixpkgs/commit/bf470a4fddca6315d1b7c256a873c90f755b02d9#diff-a4f6ea695ede268916c760fe782e9645a8cab5b27747e4baa994bf59f3e4e07b) so that
-   - `release-$NEWVER` (instead of `master`) gets merged into `staging-next-$NEWVER`
+1. Update [.github/workflows/periodic-merge-24h.yml](https://github.com/NixOS/nixpkgs/blob/master/.github/workflows/periodic-merge-24h.yml) so that
+   - `release-$NEWVER` (instead of `master`) gets merged into `staging-next-$NEWVER`,
+   - `release-$NEWVER` gets also merged into `staging-nixos-$NEWVER`.
 
-1. Update [.github/labeler-no-sync.yml](https://github.com/NixOS/nixpkgs/commit/fb0fb7420fcafaaced083c6767da35617f2837f3) so that it includes `backport release-25.11`.
+   Example: [NixOS/nixpkgs#592676](https://github.com/NixOS/nixpkgs/pull/592676)
+
+2. Update [.github/labeler-no-sync.yml](https://github.com/NixOS/nixpkgs/blob/master/.github/labeler-no-sync.yml) so that it includes `backport release-$NEWVER`.
+
+   Example: [NixOS/nixpkgs#592676](https://github.com/NixOS/nixpkgs/pull/592676)
 
 #### Direct changes
 
