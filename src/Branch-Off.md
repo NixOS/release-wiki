@@ -84,18 +84,17 @@ Update metadata on the release branch, create its staging branches and tag the r
 
 1. Create jobsets on hydra by contacting the infrastructure team and start the evaluation on all new jobsets.
 
-1. Switch back to the master branch
-
-   ```bash
-   git switch master
-   ```
-
-1. Create the backport [label](https://github.com/NixOS/nixpkgs/labels) for the new release branch:
-   - `backport release-24.05`
+1. Create the backport [labels](https://github.com/NixOS/nixpkgs/labels) for the new branches:
+   - `backport release-$NEWVER`
+   - `backport staging-nixos-$NEWVER`
 
    Use the description `Backport PR automatically` and the color value `#0fafaa`
 
 ### Back on the master branch
+
+```bash
+git switch master
+```
 
 Now we prepare the master branch for the next release after this one. We do this in two steps, error-prone changes through a PR and direct to allow for proper tagging.
 
@@ -133,7 +132,7 @@ You can create this PR while waiting for the CI of the first one.
 1. Checkout a branch you want for the second PR, e.g.
 
    ```bash
-   git switch -c rm-branchoff-ci-changes
+   git switch -c release-$NEWVER-branchoff-ci-changes
    ```
 
 1. Update [.github/workflows/periodic-merge-24h.yml](https://github.com/NixOS/nixpkgs/blob/master/.github/workflows/periodic-merge-24h.yml) so that
@@ -151,14 +150,14 @@ You can create this PR while waiting for the CI of the first one.
 These changes should be done when the two PRs are already merged.
 
 1. Switch back to the `master` branch
-  ```bash
-  git switch master
-  ```
+   ```bash
+   git switch master
+   ```
 
 1. Update the branch to get the changes from the two PRs
-  ```bash
-  git pull
-  ```
+   ```bash
+   git pull
+   ```
 
 1. Increment the [`lib/.version`](https://github.com/NixOS/nixpkgs/commit/01268fda85b7eee4e462c873d8654f975067731f#diff-2bc0e46110b507d6d5a344264ef15adaR1)
    file. This file must **not** end with a newline!
@@ -182,7 +181,7 @@ These changes should be done when the two PRs are already merged.
    nix-shell --run treefmt
    ```
 
-1. Commit the changes as `$NEXTVER is <codeName>`([25.11 example](https://github.com/NixOS/nixpkgs/commit/2493002b10ccef0880f72d7720538f91fb4f7434))
+1. Commit the changes as `$NEXTVER is <codeName>` ([25.11 example](https://github.com/NixOS/nixpkgs/commit/2493002b10ccef0880f72d7720538f91fb4f7434))
 
 1. Tag the master branch, so that `git describe` shows the new version as the base for commits.
 
@@ -203,7 +202,7 @@ Now that everything on git is done, we are still missing the channels.
    Example: [22.11](https://github.com/NixOS/infra/commit/9a0b3674a11b445c973334c78e8ca0eda36775e4)
 
 1. Update the ZHF issue, that now that the branch-off has been performed, fixes have to be backported.
-   Examples: [22.05](https://github.com/NixOS/nixpkgs/issues/172160#issuecomment-1135112918)
+   Example: [22.05](https://github.com/NixOS/nixpkgs/issues/172160#issuecomment-1135112918)
 
 
 ### Once the channel is available
