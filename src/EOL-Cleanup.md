@@ -23,11 +23,9 @@ gets released. At that point a few cleanup tasks need to be done.
 
 Now create a PR that contains the following changes:
 
-1. Remove the old release from the [periodic merge workflows](https://github.com/NixOS/nixpkgs/commit/8befefd1a72da597bdb1d01e97127e0c9866912e)
+1. Remove the old release from the [`.github/workflows/periodic-merge-24h.yml`](https://github.com/NixOS/nixpkgs/blob/master/.github/workflows/periodic-merge-24h.yml)
 
-1. Remove the references to the old release in `.github/PULL_REQUEST_TEMPLATE.md`
-
-   Examples: [25.05](https://github.com/NixOS/nixpkgs/commit/23454de4554d675d144a5cbeaf0be391a43e5f7f)
+   Example: [25.11 cleanup](https://github.com/NixOS/nixpkgs/commit/976c1f007e4589f4850994a00d04a0f706a1d416)
 
 1. Remove the references to the old release in `.github/ISSUE_TEMPLATE/*`
 
@@ -52,4 +50,4 @@ Now create a PR that contains the following changes:
    - [rulesets/nixpkgs/require-merge-queue.json](https://github.com/NixOS/org/blob/main/rulesets/nixpkgs/require-merge-queue.json)
    - [rulesets/nixpkgs/require-merge-queue-except-periodic-merges.json](https://github.com/NixOS/org/blob/main/rulesets/nixpkgs/require-merge-queue-except-periodic-merges.json)
 
-   Example: [NixOS/org#226](https://github.com/NixOS/org/pull/226/changes)
+   Example: [25.11 cleanup](https://github.com/NixOS/org/commit/6f8bc4df1b74709c218527987bb3126b63e8a56a)
